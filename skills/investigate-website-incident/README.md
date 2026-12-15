@@ -11,9 +11,14 @@ Examples:
 
 Codex and Claude use the framework's normal shared skill exposure mechanism.
 In ChatGPT, select the existing personal skill with the same name.
-The framework version adds a local report-output fallback; otherwise keep both
-versions aligned. Keep credentials, raw incident logs and case outputs out of the
+Both versions use the same reporting workflow and support a local report-output
+fallback where ChatGPT Library is not available. Keep both versions aligned. Keep credentials, raw incident logs and case outputs out of the
 shared framework repository.
 
 The Python 3 W3C analyzer is dependency-free. The operator runs any requested
 PowerShell collectors on authorized Windows hosts; no live changes are automatic.
+
+Final output: technical and executive PDF reports, optional DOCX versions (ask
+first), a scoped internal incident evidence ZIP, and a separate post-incident
+actions PDF if external follow-up is necessary. External evidence attachments
+are sanitized separately; do not send them automatically.

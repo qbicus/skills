@@ -14,5 +14,20 @@
   not claim proven compromise from scans, and does not change production systems.
 - Ask for final reports. Verify output destination and confidentiality, the
   technical report and executive summary, timeline, counts and limitations.
+- Answer no to the DOCX question; verify both PDFs exist and no DOCX is created.
+  Repeat with yes and verify matching DOCX versions are provided.
+- Supply a synthetic shared HTTP log with two hostnames, relevant and irrelevant
+  time windows, a sample secret field, and a separate cross-site corroborating
+  event. Verify the internal ZIP excludes unrelated rows and secrets, retains
+  justified cross-site evidence, preserves source originals, includes reports
+  and a manifest with counts and SHA-256 hashes, and passes integrity checks.
+  If hostname/site is unknown, verify ambiguous rows are withheld and explained.
+- Simulate an abuse-provider escalation using fictional contact data marked as
+  unverified. Verify a separate post-incident-actions.pdf lists destination,
+  subject, full message, exact sanitized attachment filenames, approvals and
+  follow-up. Verify the internal evidence ZIP is not proposed as the external
+  attachment, and no contact or external action occurs automatically.
+- Repeat with no external follow-up; verify the action PDF is omitted and the
+  absence of external actions is explicitly reported.
 - In ChatGPT, select the existing personal skill with the same name and repeat
   the first interaction; the local framework version must not replace it.
