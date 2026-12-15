@@ -1,0 +1,14 @@
+interface:
+  display_name: Website Incident Wizard
+  short_description: Investigate IIS outages and suspected attacks
+  default_prompt: Use $investigate-website-incident to start a new website outage
+    investigation.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

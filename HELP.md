@@ -76,6 +76,7 @@ python "$env:USERPROFILE\.ai\scripts\ai.py" provider --provider codex --set-prof
 | `decision` | Durable decision log | `Use decision to record why we chose X.` |
 | `parallel-exec` | Approved parallel-safe tasks | `Use parallel-exec for approved batch P2.` |
 | `debug` | Logs-first root-cause debugging | `Use debug; inspect logs before edits.` |
+| `investigate-website-incident` | Interactive website incident investigation and reporting | `Use investigate-website-incident; here are my monitoring alerts.` |
 | `code-review` | Review/fix current changes | `Use code-review on the current diff.` |
 | `modernize-eval` | Modernization assessment | `Use modernize-eval on this system.` |
 | `modernize-plan` | Approved modernization plan | `Use modernize-plan from the evaluation.` |

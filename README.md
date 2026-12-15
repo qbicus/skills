@@ -600,6 +600,18 @@ Example:
 Use debug. Start with these production logs and find the root cause before editing code.
 ```
 
+### `investigate-website-incident`
+
+Interactive incident-response wizard for website downtime, HTTP errors, IIS/Windows application pool failures, traffic anomalies and suspected compromise. Starts with monitoring DOWN/UP alerts or existing evidence, then collects read-only diagnostics, reconciles origin/CDN records and produces technical and executive reports. Changes to live systems always require operator approval.
+
+Example:
+
+```text
+Use investigate-website-incident. I have a monitoring DOWN alert and IIS logs.
+```
+
+The same workflow is available as a personal ChatGPT skill. The framework copy works with Codex and Claude; it uses local report files when ChatGPT Library is not available. Keep the two copies aligned when updating the workflow. Do not copy actual incident evidence or credentials into the shared skills repository.
+
 ### `code-review`
 
 Context-aware review across correctness, security, architecture, observability, and tests. Fixes validated findings by default unless review-only is requested.

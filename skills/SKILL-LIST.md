@@ -1,6 +1,6 @@
 # Skill List
 
-20 canonical framework skills are installed for supported clients.
+21 canonical framework skills are available for installation in supported clients.
 
 - `nf-spec` (used by `new-feature`)
 - `nf-design` (used by `new-feature`)
@@ -16,6 +16,7 @@
 - `session-close` (standalone)
 - `code-review` (standalone)
 - `debug` (standalone)
+- `investigate-website-incident` (standalone)
 - `repo-init` (standalone; initializes/onboards repositories for framework use)
 - `project-takeover` (standalone; invokes `repo-init`, then builds a targeted indexed understanding of an inherited project)
 - `tas-01-project-architecture-analyzer` (standalone)
@@ -85,6 +86,9 @@ Reviews code across correctness, security, architecture, observability, and test
 ### `debug`
 Standalone logs-first debugging workflow.
 Reads production or build logs first, identifies the real failure pattern, narrows the root cause, and only then proposes or applies fixes.
+
+### `investigate-website-incident`
+Standalone interactive website incident wizard for monitoring alerts, IIS failures, traffic anomalies, CDN/WAF evidence, compromise checks and evidence-based reporting. Collects targeted read-only diagnostics in stages and preserves uncertainty; production changes require operator approval.
 
 ### `repo-init`
 Standalone repository onboarding and repair workflow.

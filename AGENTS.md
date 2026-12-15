@@ -64,6 +64,7 @@ Common mappings:
 - Decision logging: `skills/decision`
 - End-of-session wrap-up: `skills/session-close`
 - Debugging: `skills/debug`
+- Website availability/security incident investigation: `skills/investigate-website-incident` (use this for operator-led outages and evidence reconciliation; do not apply production changes automatically)
 - Code review: `skills/code-review`
 - Modernization assessment: `skills/modernize-eval`
 - Modernization planning: `skills/modernize-plan`
