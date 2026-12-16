@@ -5,6 +5,15 @@ description: Generate Technical Architecture Specification markdown documents fr
 
 # TAS 04 Generator
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Run the bundled generator script after normalization has completed. Generate markdown only from normalized architecture data, mark observed versus inferred content explicitly, include confidence notes, and do not invent business context.
 
 ## Input

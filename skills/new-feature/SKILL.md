@@ -5,6 +5,15 @@ description: "Drive a new feature through a mandatory staged workflow covering `
 
 # New Feature
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Enforce a gated delivery process for new work. Do not skip stages, do not start coding until the task-plan approval gate is explicitly passed, and keep a running decision log for important choices made along the way.
 
 ## Workflow

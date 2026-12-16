@@ -5,6 +5,15 @@ description: Group multiple analyzed projects into conservative platform groupin
 
 # Architecture Project Grouper
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Run the bundled grouper script against an analyzer workspace, then review only the low-confidence groupings or unknowns. Favor explicit evidence from analyzer outputs, allow conservative AI-assisted normalization where analyzer fields are too generic, and leave weak candidates as orphans instead of forcing platform membership.
 
 ## Input

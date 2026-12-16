@@ -1,9 +1,18 @@
 ---
 name: nf-executive-summary
-description: "Create a stakeholder-facing executive summary from an approved new-feature spec and design before task decomposition. Always write the Markdown summary, then ask whether a PDF is needed. When generating PDF, use an existing project/global reference PDF only as a visual branding reference, cache extracted style data with SHA-256 invalidation, and fall back to the skill's built-in standard style when no reference exists."
+description: "Create a stakeholder-facing executive summary from an approved new-feature spec and design before task decomposition. Always write the Markdown summary, then ask whether a PDF is needed. When PDF is requested, delegate formatting and validation to document-generation, retaining explicit/project/global visual reference overrides and standard fallback."
 ---
 
 # NF Executive Summary
+
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.1.0
+- License: MIT
+
 
 Create a concise, management-ready summary from the approved feature artifacts. This skill sits after design approval and before `nf-tasks` in the `new-feature` workflow.
 
@@ -56,40 +65,15 @@ Do not introduce new scope, requirements, architecture decisions, dates, commitm
 - If the user declines, return control to the parent workflow so `nf-tasks` can continue.
 - If the user accepts, generate `<projectFolder>/_localnotes/<featureShortName>/executive-summary.pdf` from the same summary content. Do not independently rewrite the content for PDF.
 
-5. Resolve PDF branding
-Use the first available source in this order:
-
-1. an explicit reference PDF path supplied by the user for this run;
-2. project override: `<repo>/.ai/templates/executive-summary/reference.pdf`;
-3. global override: `~/.ai/templates/executive-summary/reference.pdf`;
-4. built-in skill style: `assets/standard-style.json`.
-
-A reference PDF is a visual reference only. Never edit, overwrite, fill, stamp, or otherwise write into the reference PDF.
-
-6. Reference-PDF analysis and cache
-- Render/inspect the reference PDF before deriving branding from it.
-- Extract only reusable visual characteristics such as page size, margins, dominant/accent colors, logo/mark imagery when reusable, heading/body hierarchy, header/footer treatment, rules, tables/callouts, and spacing.
-- Never extract, copy, or redistribute embedded font binaries.
-- Cache derived project branding under `<repo>/.ai/cache/executive-summary/`.
-- Cache derived global branding under `~/.ai/cache/executive-summary/`.
-- The cache must include `style-cache.json` and may include derived reusable image assets such as `assets/logo.png`.
-- Store the SHA-256 of the source reference PDF in the cache along with the cache schema version.
-- Before every reuse, recompute the reference PDF SHA-256. Rebuild the cache if the hash differs, the cache schema version differs, required cached assets are missing, or the source PDF is no longer the same resolved reference.
-- Do not use a stale cache when the reference PDF is missing; continue down the branding precedence chain instead.
-
-7. Font handling
-- Record font family names/style characteristics only when detectable.
-- Use the matching locally available font when legally and technically available.
-- Otherwise use a safe substitute defined by the built-in style rules while preserving relative hierarchy, weight, size, and spacing.
-- Record substitutions in the style cache where useful.
-- Never extract or share font files from the reference PDF.
-
-8. Generate and verify PDF
-- Create a new PDF; do not modify the reference PDF.
-- Prefer the available document/PDF generation path that produces a stable text-heavy business document.
-- Preserve Markdown content semantics, heading order, tables, lists, and callouts.
-- Render the generated PDF to images and visually verify that there is no clipping, overlap, missing glyphs, broken logo rendering, unreadable contrast, or malformed pagination.
-- If branded PDF generation cannot be completed reliably, keep the Markdown artifact, explain the blocker, and do not fabricate a successful PDF result.
+5. Delegate optional PDF to the shared `document-generation` skill
+- Do not invoke the generator if PDF is declined; no separate DOCX offer or output is part of this workflow. The parent feature workflow continues normally.
+- Locate the canonical `document-generation` skill alongside this skill in the framework. Read its SKILL.md and input contract; the shared skill owns template resolution, reference analysis/cache, fonts, rendering and verification. Do not copy its renderer or branding rules into this skill.
+- Use the exact Markdown summary already written as source. For supported Markdown, pass the file directly; for richer Markdown, prepare a temporary validated JSON model preserving headings, paragraphs, lists, table values, links as text/URLs and all substantive content in the same order. Check parity with Markdown before rendering. Do not re-author, shorten or invent content. If conversion cannot preserve content, retain Markdown and report the PDF blocker.
+- Use the `executive-summary` profile, pass the actual project root and framework root, and request **PDF only**. Default to no cover; a user-approved JSON cover override is permitted. Explicit template/style/reference selection is supplied only when requested. Existing reference paths retain priority over shared defaults; see [PDF handoff](references/pdf-style-rules.md).
+- Run the shared dependency doctor. If dependencies are missing, report the exact blocker and isolated-environment installation guidance. No automatic global installs or silent fallback to ad hoc formatting.
+- Pass a fresh staging directory inside the feature folder and the basename `executive-summary`. Inspect the generated PDF using the shared skill and compare it to the Markdown; structural success alone is not visual approval.
+- After verification, move the staged PDF to the required final path. If regenerating a previously requested PDF, replacing that prior PDF is authorized by the existing affirmative preference, but preserve it until the new PDF has passed structural and visual checks; never overwrite a symlink, reference or source document. Use an atomic replacement on the same filesystem. If any check fails, keep the previous PDF unchanged and report that it was not regenerated. Clean up only the staging files created for this invocation.
+- Report the Markdown and PDF paths, selected template/reference and any font substitutions or verification limitations. Return control to the parent workflow without introducing a new approval gate.
 
 ## Required Markdown Sections
 
@@ -136,18 +120,7 @@ Global branding override:
 ~/.ai/templates/executive-summary/reference.pdf
 ```
 
-Derived project cache:
-
-```text
-<repo>/.ai/cache/executive-summary/style-cache.json
-<repo>/.ai/cache/executive-summary/assets/*
-```
-
-Built-in fallback:
-
-```text
-skills/nf-executive-summary/assets/standard-style.json
-```
+Derived branding and cache are now owned by `document-generation`. Legacy reference paths above remain valid. Valid legacy no-logo caches are eligible for migration; the old files are not changed. The new shared cache is scoped to the reference's project/global location under `.ai/cache/document-generation/`. Standard fallback comes from `templates/document-generation/standard/style.json` in the framework root.
 
 ## Quality Gate
 
@@ -160,13 +133,15 @@ Before returning the Markdown artifact, verify:
 - unresolved decisions are clearly called out;
 - low-level technical detail is included only when stakeholder-relevant;
 - the Markdown file exists at the reported path;
-- the user is asked whether a PDF is needed.
+- the user is asked whether a PDF is needed unless an explicit or previously recorded preference already resolves it.
 
 Before returning a PDF, additionally verify:
 
+- the shared skill was invoked with profile executive-summary and PDF only;
 - branding precedence was resolved correctly;
 - a reference PDF, when used, was treated only as a visual source;
 - cache validity was checked using SHA-256 plus cache schema version;
 - no embedded font binary was extracted/reused;
 - generated PDF was rendered and visually checked;
-- PDF content matches the Markdown source.
+- PDF content matches the Markdown source;
+- existing outputs were not replaced before the new PDF passed verification.

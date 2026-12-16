@@ -52,7 +52,7 @@ Use:
 
 ## Skill usage
 
-Before doing specialized work, check whether a relevant skill exists.
+Before doing specialized work, check whether a relevant skill exists. When creating or modifying canonical framework skills, preserve authorship and maintain individual skill versions using `docs/skill-metadata.md`. Keep the discovery frontmatter compatible with all supported clients.
 
 Common mappings:
 
@@ -60,6 +60,7 @@ Common mappings:
 - Feature spec: `skills/nf-spec`
 - Feature design: `skills/nf-design`
 - Feature executive summary / stakeholder handoff: `skills/nf-executive-summary`
+- Shared PDF/DOCX generation and template resolution: `skills/document-generation` (use directly or through executive-summary/incident parent workflows)
 - Feature tasks: `skills/nf-tasks`
 - Decision logging: `skills/decision`
 - End-of-session wrap-up: `skills/session-close`
@@ -74,6 +75,12 @@ Common mappings:
 - Repository initialization/onboarding: `skills/repo-init`
 - Independent checkpoint review: `skills/advisor`
 
+
+## Document generation and private branding
+
+Use the shared document-generation skill for PDF/DOCX, with the parent skill retaining approval, factual content, output format and evidence ownership. Do not generate unrequested editable copies or silently replace a missing configured private brand.
+
+Public templates are in `templates/document-generation/{standard,corporate}/`. Operator-owned templates and defaults live under `templates/document-generation/private/`; caches and reference PDFs are local too. Never commit or include these, incident evidence or credentials in a public release. Public distributions use only reviewed canonical files. Dependencies are optional and should be installed in an isolated Python environment with operator approval; see the skill README.
 
 ## Provider-aware role routing
 

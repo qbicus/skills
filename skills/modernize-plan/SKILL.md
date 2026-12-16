@@ -5,6 +5,15 @@ description: "Turn an approved `modernize-eval` outcome into an execution-ready 
 
 # Modernize Plan
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Plan modernization work for an existing system. Use the approved `modernize-eval` output as the starting point and produce an execution-ready plan that makes compatibility risks, rollback, verification, and task sequencing explicit.
 
 Use the template in [references/modernize-plan-template.md](references/modernize-plan-template.md) unless the user requests a different format.

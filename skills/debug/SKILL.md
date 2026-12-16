@@ -5,6 +5,15 @@ description: "Debug failures with a logs-first workflow that reads production lo
 
 # Debug
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Start with evidence, not code edits. Read logs first, identify patterns, narrow the failure mode, and only then inspect or change code.
 
 Use the structure in [references/debug-template.md](references/debug-template.md) when a written investigation record or consistent response shape would help.

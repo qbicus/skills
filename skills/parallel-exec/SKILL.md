@@ -5,6 +5,15 @@ description: "Execute approved, dependency-ready, parallel-safe tasks using mult
 
 # Parallel Exec
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Orchestrate real parallel task execution from an approved task artifact. Only run tasks in parallel when they are explicitly marked safe, dependency-ready, and non-conflicting.
 
 Use the structure in [references/parallel-exec-template.md](references/parallel-exec-template.md) when a written execution plan or live batch summary would help.

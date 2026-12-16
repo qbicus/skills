@@ -1,0 +1,4 @@
+interface:
+  display_name: "Document Generation"
+  short_description: "Generate verified PDF and optional DOCX from approved content."
+  default_prompt: "Use $document-generation to format approved content with a selected template and verify the requested files."

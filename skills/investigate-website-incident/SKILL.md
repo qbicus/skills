@@ -5,6 +5,15 @@ description: Interactive incident-response wizard for website downtime, HTTP err
 
 # Website incident wizard
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.1.0
+- License: MIT
+
+
 Guide the operator through a case, not a generic checklist. Ask only missing questions in small batches; wait for results at each evidence gate. Accept pasted output or files/ZIPs and resume from the current stage. Never assume every outage is an attack. Work only on systems the operator is authorized to administer.
 
 ## Start and maintain case state
@@ -44,6 +53,6 @@ Always deliver an incident-specific internal evidence ZIP alongside the final re
 
 If follow-up outside the investigation is required, produce a separate `post-incident-actions.pdf` with actionable instructions, verified destination/contact, ready-to-use messages or ticket/form text, exact safe attachments, approvals and follow-up steps for each action. Generate a separate, sanitized external evidence attachment when needed; never attach the whole internal archive to an external message by default. Do not send, submit, block or otherwise perform external actions without explicit operator authorization.
 
-Use applicable document/PDF skills when available; save to ChatGPT Library when available, otherwise use an operator-approved, access-restricted local output directory outside tracked source files. Render/validate the reports, verify chronology/counts and provide links or exact local paths for every deliverable. Report any unavailable format or validation capability and remaining gaps rather than delaying reports indefinitely; label preliminary when appropriate.
+Delegate report formatting and validation to the shared `document-generation` skill using profile `incident` and the format/cover/page-limit handoff in [reporting](references/reporting.md). Use one verified branding selection for the complete case. The incident skill owns evidence, findings, report content, ZIP filtering and external-action decisions; the generator only formats approved content and never receives unrestricted raw logs or sends actions. Keep the executive summary to one PDF page and the action document PDF-only. Save to ChatGPT Library when available, otherwise use an operator-approved, access-restricted local output directory outside tracked source files. Render/validate reports and verify chronology/counts before packaging. Provide links or exact local paths for every deliverable. Report any unavailable format or validation capability and remaining gaps rather than delaying reports indefinitely; label preliminary when appropriate.
 
 At every step, if new evidence changes earlier assumptions, explicitly update the ledger and conclusions. End with the next specific question or script, not all remaining tasks at once.

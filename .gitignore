@@ -28,3 +28,10 @@ SHA256SUMS
 # Repository-intelligence generated data
 .ai-index/
 graphify-out/
+
+# Private document templates and machine-local branding configuration
+/templates/document-generation/private/
+/cache/document-generation/
+/cache/executive-summary/
+/templates/document-generation/reference.pdf
+/templates/executive-summary/reference.pdf

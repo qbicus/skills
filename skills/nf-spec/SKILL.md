@@ -5,6 +5,15 @@ description: Write and maintain feature specifications for the `new-feature` wor
 
 # NF Spec
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Produce implementation-ready feature specs with deterministic section coverage and consistency checks.
 
 Use the template in [references/spec-template.md](references/spec-template.md) unless the user requests a different format.

@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 2,
+  "id": "standard",
+  "templateVersion": "1.0.0",
+  "name": "AI Framework Standard Executive Summary",
+  "status": "active",
+  "author": "Virgil Cristea",
+  "maintainer": "Virgil Cristea",
+  "provenance": {
+    "method": "Generic framework template; no proprietary brand or source content."
+  },
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "marginsMm": {
+      "top": 20,
+      "right": 20,
+      "bottom": 20,
+      "left": 20
+    },
+    "coverMarginsMm": {
+      "top": 20,
+      "right": 20,
+      "bottom": 20,
+      "left": 20
+    }
+  },
+  "colors": {
+    "background": "#FFFFFF",
+    "primary": "#1F2937",
+    "text": "#1F2937",
+    "mutedText": "#6B7280",
+    "coverMutedText": "#CDD8E4",
+    "accent": "#2563EB",
+    "accentDark": "#304A75",
+    "copper": "#356A9A",
+    "peach": "#A9C6E2",
+    "rule": "#D1D5DB",
+    "calloutBackground": "#F3F4F6",
+    "successBackground": "#E3F1E7",
+    "warningBackground": "#FFF3D9",
+    "warningText": "#78520C",
+    "critical": "#A3251F",
+    "criticalBackground": "#FCE9E8",
+    "tableHeaderBackground": "#EAF0F6",
+    "alternateRow": "#F5F8FC"
+  },
+  "typography": {
+    "headingFonts": [
+      "Arial",
+      "Liberation Sans",
+      "DejaVu Sans"
+    ],
+    "bodyFonts": [
+      "Arial",
+      "Liberation Sans",
+      "DejaVu Sans"
+    ],
+    "titlePt": 24,
+    "subtitlePt": 15,
+    "heading1Pt": 16,
+    "heading2Pt": 13,
+    "heading3Pt": 11.2,
+    "bodyPt": 10.5,
+    "tablePt": 9.2,
+    "captionPt": 9,
+    "runningTextPt": 8,
+    "labelPt": 8,
+    "lineHeight": 1.25,
+    "paragraphAfterPt": 7,
+    "headingBeforePt": 12,
+    "headingAfterPt": 7,
+    "preferredFonts": [
+      "Arial",
+      "Liberation Sans",
+      "DejaVu Sans"
+    ]
+  },
+  "cover": {
+    "enabled": false,
+    "optional": true,
+    "background": "#243447",
+    "titleColor": "#FFFFFF",
+    "subtitleColor": "#A9C6E2",
+    "eyebrowColor": "#A9C6E2",
+    "metadataLabelColor": "#B7C7D9",
+    "metadataValueColor": "#FFFFFF",
+    "dividerColor": "#405368",
+    "logoPlacement": "upper-left",
+    "logoMaxWidthMm": 16,
+    "summaryCards": {
+      "enabled": true,
+      "maximumPerRow": 4,
+      "gapMm": 3,
+      "radiusMm": 1.5
+    }
+  },
+  "header": {
+    "enabled": false,
+    "showOnCover": false,
+    "left": [
+      "brandName",
+      "documentLabel"
+    ],
+    "right": [
+      "classification"
+    ],
+    "offsetMm": 10.5
+  },
+  "footer": {
+    "enabled": true,
+    "showOnCover": false,
+    "left": [
+      "footerText"
+    ],
+    "pageNumbers": true,
+    "pageNumberFormat": "{page} / {pages}",
+    "offsetMm": 10,
+    "rule": true,
+    "documentLabel": "Executive Summary"
+  },
+  "logo": {
+    "enabled": false,
+    "placement": "top-right",
+    "preserveAspectRatio": true,
+    "maxWidthMm": 35
+  },
+  "tables": {
+    "headerBackground": "#F3F4F6",
+    "headerText": "#1F2937",
+    "borderColor": "#D1D5DB",
+    "headerRuleColor": "#2563EB",
+    "cellPaddingMm": 2.5,
+    "repeatHeader": true,
+    "horizontalRulesOnly": true,
+    "allowRowWrap": true
+  },
+  "callouts": {
+    "background": "#F3F4F6",
+    "accentBorder": "#2563EB",
+    "borderWidthPt": 2,
+    "paddingMm": 4,
+    "variants": {
+      "info": {
+        "background": "#F3F4F6",
+        "border": "#2563EB",
+        "text": "#1F2937"
+      },
+      "warning": {
+        "background": "#FFF3D9",
+        "border": "#A57312",
+        "text": "#78520C"
+      },
+      "critical": {
+        "background": "#FCE9E8",
+        "border": "#A3251F",
+        "text": "#89221D"
+      },
+      "dark": {
+        "background": "#243447",
+        "border": "#A9C6E2",
+        "text": "#FFFFFF"
+      }
+    }
+  },
+  "statusIndicators": {
+    "success": {
+      "background": "#E3F1E7",
+      "text": "#256044"
+    },
+    "warning": {
+      "background": "#FFF3D9",
+      "text": "#78520C"
+    },
+    "critical": {
+      "background": "#FCE9E8",
+      "text": "#A3251F"
+    },
+    "neutral": {
+      "background": "#EAF0F6",
+      "text": "#405368"
+    }
+  },
+  "charts": {
+    "series": [
+      "#356A9A",
+      "#4D6591",
+      "#243447",
+      "#A9C6E2"
+    ],
+    "grid": "#D8E1EA",
+    "label": "#405368"
+  },
+  "pagination": {
+    "keepHeadingWithNext": true,
+    "repeatTableHeader": true,
+    "avoidClippedBlocks": true,
+    "coverOptional": true
+  },
+  "notes": "Compatible standard executive summary; no cover or logo by default."
+}

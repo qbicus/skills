@@ -99,6 +99,16 @@ Update / Repair preserves the currently selected provider profile unless an expl
 
 The interactive Windows flow checks for available Framework/AiIndex updates and asks whether to include them in the repair.
 
+The document-generation skill is discovered automatically. Install / Update / Repair registers it alongside all other canonical skills; Check for updates / Apply updates refreshes sources only, so follow it with Update / Repair for new registrations.
+
+### Private templates and optional renderer
+
+The framework doctor shows a non-blocking optional renderer status (dedicated environment if present, otherwise the framework interpreter). Set up dependencies using the isolated commands in the [skill README](../skills/document-generation/README.md); the installer never installs them globally.
+
+Private templates, profile defaults, global reference PDFs and derived caches are operator-owned. They are kept in the framework root, ignored by Git, and untouched by normal update/repair or client uninstall. Updates fetch and validate the incoming tree before merging fast-forward only, refusing tracked protected document paths and overwrite of ignored files. A separate local clone does not copy ignored private packs; install them separately on each authorized machine. Do not use `git clean -fdx` or delete the framework directory without backing up operator-owned files.
+
+For public source distribution, inspect the committed release tree and archive that revision with `git archive`, rather than zipping a live installed framework. Private packs are separate. Do not force-add private paths or publish source reference PDFs, caches, or incident evidence. Standalone skill packages must include only the reviewed skill source and public standard/corporate styles.
+
 ## Graphify
 
 The Python package is `graphifyy`; the CLI is `graphify`.

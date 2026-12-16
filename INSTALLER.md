@@ -40,7 +40,7 @@ Validated on Linux x64 (Codex):
 - Codex install with `low` profile;
 - AiIndex install/link and current-version skip;
 - Graphify install/preservation;
-- 19/19 canonical skill wiring at the time of that live validation (the current framework catalog now contains 21 skills after adding `nf-executive-summary` and `investigate-website-incident`; the latter has been verified with isolated installer tests, not a live client installation);
+- 19/19 canonical skill wiring at the time of that live validation (the current framework catalog now contains 22 skills after adding `nf-executive-summary`, `investigate-website-incident` and `document-generation`; the additions are covered by isolated tests, not a new live client installation);
 - Doctor, Update / Repair, profile changes, update checks, preview, uninstall, Doctor-after-uninstall, and reinstall;
 - safe refusal for modified legacy copied skills, with exact legacy copies eligible for migration to managed links.
 - AiIndex current-version skip and Graphify preservation.
@@ -238,6 +238,15 @@ Non-interactive examples should support an explicit profile, for example:
 - [ ] Install/update shared skills, including `advisor`.
 - [ ] Install/update helper scripts.
 - [ ] Install/update `README.md` and `HELP.md`.
+
+### Shared document skill and local ownership
+
+- The canonical document skill is wired by the same discovery and link/junction mechanism as other skills.
+- Rendering dependencies are optional, not bootstrap prerequisites. Doctor reports availability; see the skill README for isolated installation.
+- Private packs/defaults under `templates/document-generation/private/`, both global reference PDF paths and both global document caches are operator-owned and ignored by Git.
+- Update / Repair fetches and checks the incoming revision for protected paths before fast-forwarding; Git merge refuses to overwrite ignored files. An update failure must not be reported as success. Dirty source checkouts retain the existing skip behavior.
+- Uninstall removes client wiring, not private files or the rendering environment. The operator must back up private assets before manual whole-directory removal.
+- Public source archives are made only from reviewed tracked revisions, never the live directory. Git export-ignore is defense in depth, not permission to track private assets. Public standalone packages must allowlist the canonical skill files and public templates.
 
 ## 9. Codex wiring
 

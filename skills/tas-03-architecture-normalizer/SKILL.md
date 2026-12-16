@@ -5,6 +5,15 @@ description: Normalize architecture entities after analysis and grouping. Use wh
 
 # TAS 03 Architecture Normalizer
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Run the bundled normalizer script against an architecture workspace after the analyzer and grouper have produced outputs. Prefer conservative canonicalization, preserve every original name as an alias, and send ambiguous matches to manual review instead of forcing merges.
 
 ## Input

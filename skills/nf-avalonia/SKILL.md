@@ -5,6 +5,15 @@ description: "Support the `new-feature` workflow for Avalonia desktop UI work. U
 
 # NF Avalonia
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Provide Avalonia-specific guidance inside the `new-feature` chain. Do not replace `nf-spec`, `nf-design`, or `nf-tasks`; strengthen them when the feature includes Avalonia UI.
 
 Use the structure in [references/avalonia-checklist.md](references/avalonia-checklist.md) when a focused design or execution checklist is helpful.

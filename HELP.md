@@ -13,7 +13,10 @@ Quick operator reference. See `README.md` for full documentation.
 ~/.ai/providers/claude.low.yml  Claude lower-usage profile
 ~/.ai/providers/claude.high.yml Claude quality-first profile
 ~/.ai/skills/                   reusable workflows
-~/.ai/templates/executive-summary/reference.pdf  optional global PDF branding reference
+~/.ai/templates/executive-summary/reference.pdf  legacy global PDF branding reference
+~/.ai/templates/document-generation/  public styles and ignored private templates/defaults
+~/.ai/cache/document-generation/     ignored shared style cache
+~/.ai/local/document-generation/     optional isolated renderer environment
 <repo>/.ai/providers/*.yml      optional repository overrides
 <repo>/.ai/templates/executive-summary/reference.pdf  optional project PDF branding override
 <repo>/.ai/cache/               generated/local derived framework cache (normally ignored)
@@ -76,6 +79,7 @@ python "$env:USERPROFILE\.ai\scripts\ai.py" provider --provider codex --set-prof
 | `decision` | Durable decision log | `Use decision to record why we chose X.` |
 | `parallel-exec` | Approved parallel-safe tasks | `Use parallel-exec for approved batch P2.` |
 | `debug` | Logs-first root-cause debugging | `Use debug; inspect logs before edits.` |
+| `document-generation` | Shared PDF/DOCX formatting and template management | `Use document-generation; create a PDF using corporate.` |
 | `investigate-website-incident` | Interactive website incident investigation and reporting | `Use investigate-website-incident; here are my monitoring alerts.` |
 | `code-review` | Review/fix current changes | `Use code-review on the current diff.` |
 | `modernize-eval` | Modernization assessment | `Use modernize-eval on this system.` |
@@ -284,6 +288,23 @@ Linux non-interactive examples:
 `Update / Repair` preserves the active profile by default. Use `Change profiles` for deliberate low/medium/high changes. AiIndex is not re-downloaded when the installed runtime is healthy and current. Existing Graphify tooling/integration is preserved.
 
 Canonical repository: `https://github.com/qbicus/skills.git`. See `README.md` and `INSTALLER.md`.
+
+## Document generation and private templates
+
+The shared skill is registered by Install / Update / Repair for Codex and Claude. Restart the client if discovery is cached. Optional rendering dependencies are not installed automatically; use the isolated environment and commands in [document-generation README](skills/document-generation/README.md). Framework Doctor reports the dependency check without treating missing optional packages as a broken framework.
+
+Template management needs Python only. From the framework root:
+
+```text
+python skills/document-generation/scripts/document_generation.py list-templates
+python skills/document-generation/scripts/document_generation.py install-template --archive PATH_TO_AUTHORIZED_PACK.zip
+python skills/document-generation/scripts/document_generation.py set-default --profile incident --template private/ID_FROM_LIST
+python skills/document-generation/scripts/document_generation.py resolve-template --profile incident
+```
+
+Use the actual ID from the list, not the placeholder. To return to the public incident default, set it to `corporate`. For executive-summary or standalone use `standard`. Private packs and defaults stay inside `templates/document-generation/private/` and are excluded from Git. Back up files privately before manually deleting or reinstalling the framework. Never copy the entire live framework directory into a public ZIP.
+
+An independent Check for updates / Apply updates operation refreshes sources; run Update / Repair afterwards to wire newly added skills. See [installer lifecycle](installer/README.md).
 
 ## Python prerequisite policy
 

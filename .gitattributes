@@ -1,0 +1,6 @@
+# Defense in depth for Git source archives; do not track these paths in Git at all.
+/templates/document-generation/private export-ignore
+/cache/document-generation export-ignore
+/cache/executive-summary export-ignore
+/templates/document-generation/reference.pdf export-ignore
+/templates/executive-summary/reference.pdf export-ignore

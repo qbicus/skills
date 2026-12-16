@@ -30,6 +30,15 @@ MANAGED_END = "# END COMPANY AI FRAMEWORK"
 SUPPORTED_PYTHON_MIN = (3, 11)
 SUPPORTED_PYTHON_MAX = (3, 14)
 
+# These paths belong to the operator, never to the public framework revision.
+PRIVATE_DOCUMENT_PATHS = (
+    "templates/document-generation/private",
+    "templates/document-generation/reference.pdf",
+    "templates/executive-summary/reference.pdf",
+    "cache/document-generation",
+    "cache/executive-summary",
+)
+
 
 def python_version_supported(version_info: tuple[int, int] | None = None) -> bool:
     """Return whether the interpreter is supported by framework tooling.
@@ -1199,6 +1208,25 @@ def validate_provider(client: str, profile: str) -> tuple[bool, str]:
     return proc.returncode == 0, (proc.stdout or proc.stderr).strip()
 
 
+def document_renderer_status() -> str:
+    """Check optional rendering modules without installing or modifying prerequisites."""
+    script = FRAMEWORK_ROOT / "skills/document-generation/scripts/document_generation.py"
+    if not script.is_file():
+        return "optional; shared document skill not present"
+    venv = FRAMEWORK_ROOT / "local/document-generation/venv"
+    isolated = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    python = str(isolated) if isolated.is_file() else sys.executable
+    try:
+        proc = run([python, str(script), "doctor"], check=False, capture=True)
+        if proc.returncode == 0:
+            checks = json.loads(proc.stdout)["dependencies"]
+            if checks and all(checks.values()):
+                return "optional; dependency check OK (" + python + ")"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return "optional; setup needed (see document-generation README)"
+
+
 def doctor(state: dict[str, Any]) -> int:
     print("AI Framework Doctor")
     print()
@@ -1241,6 +1269,7 @@ def doctor(state: dict[str, Any]) -> int:
     rows.append(("AiIndex MCP", "OK" if ai_mcp.exists() else "missing"))
     graphify = graphify_executable()
     rows.append(("Graphify", graphify or "missing"))
+    rows.append(("Document renderer", document_renderer_status()))
     width = max(len(k) for k, _ in rows)
     for key, value in rows:
         print(f"{key:<{width}}  {value}")
@@ -1334,6 +1363,7 @@ def check_updates(args: argparse.Namespace, state: dict[str, Any]) -> int:
     if "framework" in selections:
         if status["framework"].get("updateAvailable"):
             update_framework_from_git(args.dry_run)
+            print("  Run Update / Repair to register any new canonical skills with installed clients.")
         else:
             print("  Framework already current; no update needed")
     if "aiindex" in selections:
@@ -1351,16 +1381,29 @@ def check_updates(args: argparse.Namespace, state: dict[str, Any]) -> int:
 
 
 def update_framework_from_git(dry_run: bool) -> None:
-    if not (FRAMEWORK_ROOT / ".git").exists() or not which("git"):
+    git = which("git")
+    if not (FRAMEWORK_ROOT / ".git").exists() or not git:
         return
-    status = run([which("git") or "git", "status", "--porcelain"], capture=True, check=False, cwd=FRAMEWORK_ROOT)
+    status = run([git, "status", "--porcelain"], capture=True, cwd=FRAMEWORK_ROOT)
     if status.stdout.strip():
-        print("  framework checkout has local changes; skipping automatic git pull")
+        print("  framework checkout has local changes; skipping automatic git update")
         return
     if dry_run:
-        print("  would run git pull --ff-only")
+        print("  would fetch and fast-forward after checking protected document paths")
         return
-    run([which("git") or "git", "pull", "--ff-only"], check=False, cwd=FRAMEWORK_ROOT)
+
+    # Fetch first so the incoming revision can be checked before checkout changes.
+    # A Git merge normally allows overwriting ignored files; the explicit option
+    # protects operator-owned ignored data even outside the known template paths.
+    run([git, "fetch"], cwd=FRAMEWORK_ROOT)
+    upstream = run([git, "rev-parse", "--verify", "@{upstream}"], capture=True,
+                   cwd=FRAMEWORK_ROOT).stdout.strip()
+    protected = run([git, "ls-tree", "-r", "--name-only", upstream, "--",
+                     *PRIVATE_DOCUMENT_PATHS], capture=True, cwd=FRAMEWORK_ROOT).stdout
+    if protected.strip():
+        raise RuntimeError("Framework update refused: incoming revision tracks protected "
+                           "private document paths. Resolve the public repository issue first.")
+    run([git, "merge", "--ff-only", "--no-overwrite-ignore", upstream], cwd=FRAMEWORK_ROOT)
 
 
 def install_or_repair(args: argparse.Namespace, state: dict[str, Any]) -> int:

@@ -5,6 +5,15 @@ description: "Provide an independent checkpoint review for a substantial plan, a
 
 # Advisor
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Act as an independent reviewer. Challenge the current direction without taking over the task.
 
 Use the provider's `advisor` role from `providers/<provider>.yml`. Prefer a provider-native advisor mechanism when it preserves independence and is available; otherwise use an isolated reviewer/subagent using the resolved advisor role and its fallback chain.

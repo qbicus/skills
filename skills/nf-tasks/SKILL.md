@@ -5,6 +5,15 @@ description: Generate task plans for the `new-feature` workflow from approved te
 
 # NF Tasks
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Produce an implementation todo plan that teams can execute safely and incrementally.
 
 Use the template in [references/dev-todos-template.md](references/dev-todos-template.md) unless the user requests a different format.

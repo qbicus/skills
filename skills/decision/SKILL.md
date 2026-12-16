@@ -5,6 +5,15 @@ description: "Maintain a running implementation decision log that records what w
 
 # Decision
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Capture durable implementation rationale in a running log so future sessions can recover the reasoning behind earlier choices.
 
 Use the entry structure in [references/decision-template.md](references/decision-template.md) unless the user asks for a different format.

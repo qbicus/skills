@@ -5,6 +5,15 @@ description: "Close a work session by summarizing progress, appending important 
 
 # Session Close
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Capture the state of work at the end of a session so the next restart does not depend on memory. Use the `decision` skill for durable rationale and write a concise session summary for status, blockers, and next actions.
 
 Use the structure in [references/session-close-template.md](references/session-close-template.md) unless the user asks for another format.

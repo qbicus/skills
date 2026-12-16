@@ -22,3 +22,5 @@ Final output: technical and executive PDF reports, optional DOCX versions (ask
 first), a scoped internal incident evidence ZIP, and a separate post-incident
 actions PDF if external follow-up is necessary. External evidence attachments
 are sanitized separately; do not send them automatically.
+
+Report formatting is delegated to the shared `document-generation` skill using the incident profile. The configured private default (if installed) or public generic corporate template is used consistently across reports. See references/reporting.md for the explicit PDF/DOCX choice, one-page limit and handoff. Evidence curation, ZIP integrity and external-action authorization remain the responsibility of this incident workflow.

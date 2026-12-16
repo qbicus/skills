@@ -22,6 +22,9 @@ It is the source of truth for team rules, reusable skills, provider/model-routin
 
 - Full quick-reference: [`HELP.md`](HELP.md)
 - Skill catalog: [`skills/SKILL-LIST.md`](skills/SKILL-LIST.md)
+- Authors and maintainers: [`AUTHORS.md`](AUTHORS.md)
+- Skill metadata and versioning: [`docs/skill-metadata.md`](docs/skill-metadata.md)
+- Release history: [`CHANGELOG.md`](CHANGELOG.md)
 - Model/role routing: [`docs/model-routing.md`](docs/model-routing.md)
 - Codex setup notes: [`docs/setup-codex.md`](docs/setup-codex.md)
 - Claude setup notes: [`docs/setup-claude.md`](docs/setup-claude.md)
@@ -200,6 +203,8 @@ The installer:
 - never owns repo-local `.ai/providers/`, `.ai-index.json`, or `.ai-index/`.
 
 `Update / Repair` preserves each client's active profile unless a profile change is explicitly requested. It repairs missing/stale installer-owned wiring and can include available Framework/AiIndex updates after confirmation in the interactive UI.
+
+The shared document skill is wired automatically. The installer does not install optional rendering libraries; Framework Doctor reports their readiness and the [skill README](skills/document-generation/README.md) provides isolated setup commands. Update / Repair preserves private templates, defaults, reference PDFs and caches; client uninstall does not remove them. Do not zip a live installation for public distribution.
 
 The canonical repository is `https://github.com/qbicus/skills.git`.
 
@@ -519,16 +524,17 @@ Use nf-design with the approved customer-import specs.md.
 
 Creates a PM/product/stakeholder-facing `executive-summary.md` from the approved spec and design after design approval and before task decomposition. It does not replace the approved spec/design and `nf-tasks` must continue to plan from those authoritative artifacts.
 
-After Markdown is created, the skill asks whether a PDF version is needed. PDF branding is resolved in this order:
+After Markdown is created, the skill asks whether a PDF version is needed. It delegates the approved content to `document-generation` for PDF-only output. Named explicit templates/styles/references take precedence; otherwise branding resolves in this order:
 
 ```text
-explicit reference PDF for the current run
 <repo>/.ai/templates/executive-summary/reference.pdf
 ~/.ai/templates/executive-summary/reference.pdf
-skills/nf-executive-summary/assets/standard-style.json
+<repo>/.ai/templates/document-generation/reference.pdf
+~/.ai/templates/document-generation/reference.pdf
+configured executive-summary profile default (otherwise standard)
 ```
 
-Reference PDFs are used only as visual branding references and are never modified. Derived style data is cached under `.ai/cache/executive-summary/` (or `~/.ai/cache/executive-summary/` globally) and automatically rebuilt when the reference PDF SHA-256 or cache schema changes. Embedded font files are never extracted or redistributed; unavailable fonts are substituted while preserving hierarchy.
+Reference PDFs are visual sources only. The shared cache lives under `.ai/cache/document-generation/` (or `~/.ai/cache/document-generation/` globally); validated legacy no-logo caches can migrate without altering the old references. Source hashes and extractor/style versions invalidate stale caches. Reference extraction is approximate; use an authorized template for exact branding. Embedded font files are never extracted or redistributed.
 
 Example:
 
@@ -610,7 +616,19 @@ Example:
 Use investigate-website-incident. I have a monitoring DOWN alert and IIS logs.
 ```
 
-The same workflow is available as a personal ChatGPT skill. The framework copy works with Codex and Claude; it uses local report files when ChatGPT Library is not available. Keep the two copies aligned when updating the workflow. Do not copy actual incident evidence or credentials into the shared skills repository.
+The incident skill generates technical and executive PDFs, a scoped evidence ZIP, optional DOCX only on request, and a separate PDF for required post-incident actions. The shared document-generation skill owns formatting; the incident skill owns evidence and authorization.
+
+A personal ChatGPT version also exists; local changes do not automatically update it. The framework copy works with Codex and Claude; it uses local report files when ChatGPT Library is not available. Keep the two copies aligned when updating the workflow. Do not copy actual incident evidence or credentials into the shared skills repository.
+
+### `document-generation`
+
+Standalone and shared formatting workflow for approved content. Generates PDF, DOCX or both, with explicit template selection, optional private profile defaults, and output verification. Built-in styles are `standard` and generic `corporate`; incident reports default to corporate, other profiles to standard, unless configured or explicitly overridden. A supplied or discovered visual reference also takes precedence over profile defaults; use an explicit named template to select it regardless of references. Authorized private packs are distributed separately.
+
+```text
+Use document-generation to prepare a PDF using the corporate template and this approved report.
+```
+
+See [document-generation setup and commands](skills/document-generation/README.md) for installing optional dependencies locally, installing private packs, selecting defaults and rendering documents. Missing configured templates fail visibly. Private files are never part of public Git or archive distribution.
 
 ### `code-review`
 
@@ -862,7 +880,7 @@ providers/   Provider-specific role/model and orchestration defaults
 rules/       Shared global engineering rules
 skills/      Canonical reusable workflows
 prompts/     Reusable prompt starters
-templates/   Project scaffolding templates
+templates/   Project scaffolding and shared document templates
 scripts/     Deterministic helper scripts
 hooks/       Agent hook helpers
 docs/        Framework/operator documentation

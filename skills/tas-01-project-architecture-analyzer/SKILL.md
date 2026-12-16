@@ -5,6 +5,15 @@ description: Analyze a single software repository and produce a structured Proje
 
 # Project Architecture Analyzer
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Run the bundled analyzer script to create the baseline profile, then inspect only the gaps that still matter. Prefer evidence-backed facts, separate observations from inferences, and leave unknowns explicit instead of inventing details.
 
 ## Inputs

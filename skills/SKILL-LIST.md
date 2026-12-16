@@ -1,6 +1,6 @@
 # Skill List
 
-21 canonical framework skills are available for installation in supported clients.
+22 canonical framework skills are available for installation in supported clients.
 
 - `nf-spec` (used by `new-feature`)
 - `nf-design` (used by `new-feature`)
@@ -17,6 +17,7 @@
 - `code-review` (standalone)
 - `debug` (standalone)
 - `investigate-website-incident` (standalone)
+- `document-generation` (standalone, shared formatting)
 - `repo-init` (standalone; initializes/onboards repositories for framework use)
 - `project-takeover` (standalone; invokes `repo-init`, then builds a targeted indexed understanding of an inherited project)
 - `tas-01-project-architecture-analyzer` (standalone)
@@ -42,7 +43,7 @@ Turns the approved spec into a file-by-file implementation design with architect
 
 ### `nf-executive-summary`
 Stakeholder communication stage for `new-feature`.
-Creates `executive-summary.md` from the approved spec/design, then asks whether a PDF is needed. Optional PDF branding resolves from an explicit/project/global reference PDF and falls back to the skill's bundled `standard-style.json`. Reference PDFs are visual sources only; derived style caches are SHA-256 invalidated when the source PDF changes.
+Creates `executive-summary.md` from the approved spec/design, then asks whether a PDF is needed. Optional PDF rendering is delegated to `document-generation`, retaining explicit/project/global reference precedence and shared default resolution. The shared cache is SHA-256 and version checked.
 
 ### `nf-tasks`
 Task-planning stage for `new-feature`.
@@ -88,7 +89,7 @@ Standalone logs-first debugging workflow.
 Reads production or build logs first, identifies the real failure pattern, narrows the root cause, and only then proposes or applies fixes.
 
 ### `investigate-website-incident`
-Standalone interactive website incident wizard for monitoring alerts, IIS failures, traffic anomalies, CDN/WAF evidence, compromise checks and evidence-based reporting. Collects targeted read-only diagnostics in stages and preserves uncertainty; production changes require operator approval.
+Standalone interactive website incident wizard for monitoring alerts, IIS failures, traffic anomalies, CDN/WAF evidence, compromise checks and evidence-based reporting. Collects targeted read-only diagnostics in stages and preserves uncertainty; production changes require operator approval. Uses `document-generation` for technical and executive PDFs, optional DOCX and conditional post-incident-action PDF; evidence remains scoped by the incident workflow.
 
 ### `repo-init`
 Standalone repository onboarding and repair workflow.
@@ -113,3 +114,6 @@ Reads analyzer and grouper outputs, resolves canonical names for projects, servi
 ### `tas-04-generator`
 Standalone Technical Architecture Specification generation workflow.
 Reads normalized architecture data, creates missing TAS templates when needed, writes a master TAS plus one TAS file per platform and optional project TAS files, and records assumptions or missing context under `04-tas`.
+
+### `document-generation`
+Shared PDF/DOCX formatting and template discovery for standard, generic corporate and separately installed private styles. Used by `nf-executive-summary` and `investigate-website-incident`; can also be invoked directly.

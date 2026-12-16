@@ -5,6 +5,15 @@ description: Take an approved `new-feature` spec and produce an implementation d
 
 # NF Design
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Produce execution-ready technical designs from approved specs.
 
 Use the template in [references/design-template.md](references/design-template.md) unless the user requests a different format.

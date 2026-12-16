@@ -7,8 +7,27 @@ Executive summary one page: impact/duration, high-confidence cause/trigger, reco
 ## Required final reports
 
 - Ask once: "Do you also need DOCX versions of the technical report and executive summary, or are PDFs sufficient?" Default to PDFs only. Honor an explicit prior choice. Do not create DOCX files speculatively or block urgent delivery while awaiting an optional format choice.
-- Produce both report PDFs. Generate matching DOCX files only on request. Apply available document/PDF skills, inspect every page and verify each file opens.
+- Produce both report PDFs. Generate matching DOCX files only on request. Delegate rendering to the shared document-generation skill. Inspect every page and verify each file opens; see the handoff below.
 - Save using the Library skill when available; otherwise save in an operator-approved, access-restricted local output directory outside tracked source files. Provide exact links/paths and state any unavailable format or validation capability.
+
+## Shared document-generation handoff
+
+The incident skill remains responsible for case findings, scope, UTC/local chronology, counts, confidence, uncertainties, remediation and external-action text. The generator is a formatting service; never pass unrestricted raw logs, credentials, API tokens, evidence archives or hidden source material as document input. Prepare separate document-v1 JSON models from verified report content in a fresh private staging directory. Keep source facts/units, exact required attachment filenames and authorization status. Include only relevant, redacted images if needed, copied into the private model directory. Use paragraphs/lists/tables/callouts for findings rather than rasterizing text.
+
+Use the canonical shared document-generation skill (read SKILL.md and its input contract). Run the dependency doctor. Use `--profile incident` for all three reports, including the incident executive summary: do not use the unrelated feature executive-summary profile, which has a different default. Resolve one branding selection for the case: explicit operator template/style/reference first; otherwise shared project/global visual reference or the configured incident template, with public generic corporate fallback when no private default is configured. If a configured private template is missing or invalid, report the error; use generic only after operator explicitly agrees. Use the same selection and compare returned branding.styleSha256 and template version across all staged reports. If branding changed, do not mix styles; re-render with a consistent, approved selection. A private template stays private; never publish its assets or config.
+
+From the framework root with the approved Python environment, invoke the shared CLI:
+
+```text
+python skills/document-generation/scripts/document_generation.py doctor
+python skills/document-generation/scripts/document_generation.py render --input TECHNICAL_JSON --profile incident --format pdf --output-dir PRIVATE_STAGE --basename incident-report
+python skills/document-generation/scripts/document_generation.py render --input EXECUTIVE_JSON --profile incident --format pdf --output-dir PRIVATE_STAGE --basename executive-summary --max-pdf-pages 1
+python skills/document-generation/scripts/document_generation.py render --input ACTIONS_JSON --profile incident --format pdf --output-dir PRIVATE_STAGE --basename post-incident-actions
+```
+
+Pass actual project/framework roots when relevant and the same explicit approved branding arguments for each report if chosen. Names above are examples for the two main reports; preserve existing case-specific filenames if agreed. For the first two commands only, substitute `--format both` if DOCX was requested. Do not generate any DOCX otherwise. Action PDF is conditional and is always PDF-only. Use JSON `cover: false` for the one-page executive summary and post-incident actions; technical report cover can follow selected template or an operator choice. The PDF page limit is enforced before publishing either format. If the summary exceeds one page, refine wording without omitting relevant findings, limitations or actions; if impossible, explicitly report the blocker and seek approval for a longer summary. Check the DOCX page count separately via a visual renderer; do not claim one page if not verified.
+
+Compare rendered report text, counts and chronology with the incident ledger, inspect every PDF and requested DOCX page, verify branding consistency, then deliver final verified files from the private staging area or approved output location. The shared structural validation is not a visual check. If a requested format cannot be rendered, report the exact failure and preserve verified report content and other available deliverables; retry requested PDFs individually if a combined render fails. Do not silently substitute another brand or claim success. Keep staging models/cache and unverified or superseded versions out of the evidence ZIP and public skill/package. The generator does not filter evidence, build the internal ZIP or contact anyone. Build the scoped evidence ZIP only from final reports and the separately curated evidence; then verify the archive per the next section.
 
 ## Required internal incident evidence ZIP
 

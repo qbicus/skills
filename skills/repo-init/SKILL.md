@@ -5,6 +5,15 @@ description: "Initialize a new or existing repository for the shared AI framewor
 
 # Repo Init
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Initialize a repository safely for framework-driven AI work. Treat existing code and project configuration as authoritative; add only what is needed.
 
 `repo-init` prepares repository intelligence and framework scaffolding. It is **not** a general "understand the whole repository" workflow. Use `project-takeover` when the goal is to inherit and understand an existing project after setup.

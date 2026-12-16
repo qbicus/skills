@@ -5,6 +5,15 @@ description: "Evaluate an existing project and recommend a modernization strateg
 
 # Modernize Eval
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Evaluate modernization strategy neutrally. Do not assume rewrite or migration up front; compare realistic options using evidence from the codebase, dependencies, operations, and delivery constraints.
 
 Use the report structure in [references/modernize-report-template.md](references/modernize-report-template.md) and the scoring rubric in [references/scoring-rubric.md](references/scoring-rubric.md).

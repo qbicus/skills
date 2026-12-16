@@ -5,6 +5,15 @@ description: "Review code changes across five dimensions: correctness, security,
 
 # Code Review
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Review code with a low-noise, context-aware workflow. Validate each candidate finding against the actual codebase before reporting or fixing it.
 
 Use the structure in [references/review-template.md](references/review-template.md) when a written review artifact or a consistent response shape would help.

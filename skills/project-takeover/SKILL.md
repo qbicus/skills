@@ -5,6 +5,15 @@ description: "Take over an existing repository efficiently without exhaustively 
 
 # Project Takeover
 
+## Skill information
+
+- Author: Virgil Cristea
+- Maintainer: Virgil Cristea
+- Project: AI Framework
+- Version: 1.0.0
+- License: MIT
+
+
 Take ownership of an existing repository without loading the entire codebase into the primary model context.
 
 The goal is not to memorize every file. The goal is to establish reliable repository intelligence, build a verified mental model of the system, persist useful project knowledge, and identify the questions that must be answered before substantial changes begin.
