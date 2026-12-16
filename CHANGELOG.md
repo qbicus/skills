@@ -28,6 +28,7 @@ No changes recorded yet.
 
 - A failed Git update now surfaces as a failure rather than continuing as though the update succeeded.
 - A missing configured template fails visibly, and a one-page incident executive PDF must pass its page limit before publication.
+- Corrected cross-platform test fixtures after Windows/Python 3.13 acceptance exposed UTF-8, CRLF/LF, Windows junction, native AiIndex filename and PATH dry-run assumptions. No renderer or investigation runtime change was required.
 
 ### Validation and compatibility
 

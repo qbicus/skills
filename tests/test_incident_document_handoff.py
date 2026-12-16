@@ -18,8 +18,8 @@ READY=all(doctor()["dependencies"].values())
 
 class IncidentHandoffContractTests(unittest.TestCase):
     def test_existing_investigation_and_delivery_boundaries(self):
-        skill=(ROOT/"skills/investigate-website-incident/SKILL.md").read_text()
-        reporting=(ROOT/"skills/investigate-website-incident/references/reporting.md").read_text()
+        skill=(ROOT/"skills/investigate-website-incident/SKILL.md").read_text(encoding="utf-8")
+        reporting=(ROOT/"skills/investigate-website-incident/references/reporting.md").read_text(encoding="utf-8")
         self.assertIn("dashboard navigation/screenshots",skill)
         self.assertIn("Ask whether DOCX versions are required (default: no)",skill)
         self.assertIn("Always deliver an incident-specific internal evidence ZIP",skill)
@@ -92,7 +92,7 @@ class IncidentRenderTests(unittest.TestCase):
     def test_private_default_consistency_and_explicit_public_override(self):
         # Synthetic private style; no real brand, logo or source document in public tests.
         private=self.templates/"private/example";private.mkdir(parents=True)
-        s=json.loads((self.templates/"corporate/style.json").read_text())
+        s=json.loads((self.templates/"corporate/style.json").read_text(encoding="utf-8"))
         s.update(id="example",name="Fictional private profile",brandName="Fictional organization")
         style=private/"style.json";style.write_text(json.dumps(s))
         (private/"manifest.json").write_text(json.dumps({"schemaVersion":1,"id":"example","templateVersion":"1.0.0",

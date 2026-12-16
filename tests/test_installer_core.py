@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -12,6 +13,30 @@ spec = importlib.util.spec_from_file_location("company_ai_installer", MODULE_PAT
 installer = importlib.util.module_from_spec(spec)
 assert spec.loader is not None
 spec.loader.exec_module(installer)
+
+
+def create_native_directory_link(link: Path, target: Path) -> None:
+    """Independent platform fixture: Windows junctions do not need symlink privileges."""
+    if os.name == "nt":
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                       check=True, stdout=subprocess.DEVNULL)
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
+def assert_native_directory_link(test: unittest.TestCase, link: Path) -> None:
+    # Check the actual filesystem object, not the installer predicate under test.
+    if os.name == "nt":
+        test.assertTrue(link.is_junction())
+    else:
+        test.assertTrue(link.is_symlink())
+
+
+def aiindex_fixture_names() -> tuple[str, str, str, str]:
+    # The installer uses native executable suffixes, even if a test mocks release discovery.
+    if os.name == "nt":
+        return "aiindex.exe", "aiindex-mcp.exe", "win-x64", "zip"
+    return "aiindex", "aiindex-mcp", "linux-x64", "tar.gz"
 
 
 class InstallerCoreTests(unittest.TestCase):
@@ -122,7 +147,8 @@ class InstallerCoreTests(unittest.TestCase):
             codex = Path(tmp) / "codex"
             link = codex / "skills" / "debug"
             link.parent.mkdir(parents=True)
-            link.symlink_to(skill, target_is_directory=True)
+            create_native_directory_link(link, skill)
+            assert_native_directory_link(self, link)
             state = {"managedSkills": {"codex": [], "claude": []}, "links": []}
             old_root = installer.FRAMEWORK_ROOT
             try:
@@ -145,14 +171,17 @@ class InstallerCoreTests(unittest.TestCase):
             codex = Path(tmp) / "codex"
             link = codex / "skills" / "debug"
             link.parent.mkdir(parents=True)
-            link.symlink_to(wrong, target_is_directory=True)
+            create_native_directory_link(link, wrong)
+            assert_native_directory_link(self, link)
             state = {"managedSkills": {"codex": [], "claude": []}, "links": []}
             old_root = installer.FRAMEWORK_ROOT
             try:
                 installer.FRAMEWORK_ROOT = root
                 with mock.patch.dict(os.environ, {"CODEX_HOME": str(codex)}):
                     installer.wire_skills("codex", state, False)
+                assert_native_directory_link(self, link)
                 self.assertEqual(link.resolve(), skill.resolve())
+                self.assertTrue(wrong.is_dir())
             finally:
                 installer.FRAMEWORK_ROOT = old_root
 
@@ -173,7 +202,7 @@ class InstallerCoreTests(unittest.TestCase):
                 installer.FRAMEWORK_ROOT = root
                 with mock.patch.dict(os.environ, {"CODEX_HOME": str(codex)}):
                     installer.wire_skills("codex", state, False)
-                self.assertTrue(legacy.is_symlink())
+                assert_native_directory_link(self, legacy)
                 self.assertEqual(legacy.resolve(), skill.resolve())
             finally:
                 installer.FRAMEWORK_ROOT = old_root
@@ -205,40 +234,54 @@ class InstallerCoreTests(unittest.TestCase):
         self.assertTrue(detected)
         self.assertIn("chatgpt", detail)
 
-    def test_aiindex_dry_run_preserves_correct_linux_shim(self):
+    def test_aiindex_dry_run_preserves_platform_cli_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "framework"
             bin_dir = root / "bin"
             bin_dir.mkdir(parents=True)
-            cli = bin_dir / "aiindex"
+            cli_name, _, _, _ = aiindex_fixture_names()
+            cli = bin_dir / cli_name
             cli.write_text("x", encoding="utf-8")
             home = Path(tmp) / "home"
-            shim = home / ".local" / "bin" / "aiindex"
-            shim.parent.mkdir(parents=True)
-            shim.symlink_to(cli)
-            old_root = installer.FRAMEWORK_ROOT
-            try:
-                installer.FRAMEWORK_ROOT = root
-                with mock.patch.object(Path, "home", return_value=home), \
-                     mock.patch("builtins.print") as print_mock:
-                    installer.ensure_aiindex_cli_path({}, True)
+            state = {}
+            with mock.patch.object(installer, "FRAMEWORK_ROOT", root), \
+                 mock.patch.object(Path, "home", return_value=home), \
+                 mock.patch("builtins.print") as print_mock:
+                if os.name == "nt":
+                    # Windows manages user PATH, not the Unix symlink. Dry-run
+                    # must not access the registry for writes or change PATH.
+                    import winreg
+                    path_before = os.environ.get("PATH")
+                    with mock.patch.object(winreg, "CreateKey") as create_key:
+                        installer.ensure_aiindex_cli_path(state, True)
+                    create_key.assert_not_called()
+                    self.assertEqual(os.environ.get("PATH"), path_before)
+                    expected = f"would ensure user PATH contains {bin_dir}"
+                else:
+                    shim = home / ".local" / "bin" / "aiindex"
+                    shim.parent.mkdir(parents=True)
+                    shim.symlink_to(cli)
+                    installer.ensure_aiindex_cli_path(state, True)
+                    self.assertTrue(shim.is_symlink())
+                    self.assertEqual(shim.resolve(), cli.resolve())
+                    expected = "would preserve existing AiIndex link"
                 output = "\n".join(" ".join(str(a) for a in call.args) for call in print_mock.call_args_list)
-                self.assertIn("would preserve existing AiIndex link", output)
-            finally:
-                installer.FRAMEWORK_ROOT = old_root
+                self.assertIn(expected, output)
+                self.assertEqual(state, {})
 
     def test_aiindex_current_version_skips_download(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             bin_dir = root / "bin"
             bin_dir.mkdir()
-            (bin_dir / "aiindex").write_text("x", encoding="utf-8")
-            (bin_dir / "aiindex-mcp").write_text("x", encoding="utf-8")
+            cli_name, mcp_name, rid, ext = aiindex_fixture_names()
+            (bin_dir / cli_name).write_text("x", encoding="utf-8")
+            (bin_dir / mcp_name).write_text("x", encoding="utf-8")
             state = {"aiIndex": {"version": "aiindex-2026.09.22"}}
             release = {
                 "tag_name": "aiindex-2026.09.22",
                 "assets": [
-                    {"name": "aiindex-linux-x64.tar.gz", "browser_download_url": "x"},
+                    {"name": f"aiindex-{rid}.{ext}", "browser_download_url": "x"},
                     {"name": "SHA256SUMS", "browser_download_url": "y"},
                 ],
             }
@@ -246,7 +289,7 @@ class InstallerCoreTests(unittest.TestCase):
             try:
                 installer.FRAMEWORK_ROOT = root
                 with mock.patch.object(installer, "latest_aiindex_release", return_value=release), \
-                     mock.patch.object(installer, "platform_rid", return_value=("linux-x64", "tar.gz")), \
+                     mock.patch.object(installer, "platform_rid", return_value=(rid, ext)), \
                      mock.patch.object(installer, "download") as download_mock:
                     mcp, info = installer.install_aiindex({"aiIndexReleaseApiUrl": "x"}, state, False, False)
                 self.assertEqual(info["status"], "current")
@@ -260,13 +303,14 @@ class InstallerCoreTests(unittest.TestCase):
             root = Path(tmp)
             bin_dir = root / "bin"
             bin_dir.mkdir()
-            (bin_dir / "aiindex").write_text("x", encoding="utf-8")
-            (bin_dir / "aiindex-mcp").write_text("x", encoding="utf-8")
+            cli_name, mcp_name, rid, ext = aiindex_fixture_names()
+            (bin_dir / cli_name).write_text("x", encoding="utf-8")
+            (bin_dir / mcp_name).write_text("x", encoding="utf-8")
             state = {"aiIndex": {"version": "aiindex-2026.09.22", "asset": "old"}}
             release = {
                 "tag_name": "aiindex-2026.10.16",
                 "assets": [
-                    {"name": "aiindex-linux-x64.tar.gz", "browser_download_url": "x"},
+                    {"name": f"aiindex-{rid}.{ext}", "browser_download_url": "x"},
                     {"name": "SHA256SUMS", "browser_download_url": "y"},
                 ],
             }
@@ -274,7 +318,7 @@ class InstallerCoreTests(unittest.TestCase):
             try:
                 installer.FRAMEWORK_ROOT = root
                 with mock.patch.object(installer, "latest_aiindex_release", return_value=release), \
-                     mock.patch.object(installer, "platform_rid", return_value=("linux-x64", "tar.gz")), \
+                     mock.patch.object(installer, "platform_rid", return_value=(rid, ext)), \
                      mock.patch.object(installer, "download") as download_mock:
                     _, info = installer.install_aiindex({"aiIndexReleaseApiUrl": "x"}, state, False, False, allow_update=False)
                 self.assertEqual(info["status"], "update-available")

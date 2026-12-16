@@ -111,8 +111,11 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(dg.resolve_template(self.root, "incident", "corporate")["source"], "explicit")
 
     def test_legacy_style_is_unmodified(self):
-        self.assertEqual((self.root / "standard/legacy-style-v1.json").read_bytes(),
-                         (ROOT / "skills/nf-executive-summary/assets/standard-style.json").read_bytes())
+        # Git may normalize CRLF/LF independently for existing and newly added
+        # files. Require exact bytes apart from that transport-level difference.
+        legacy = (self.root / "standard/legacy-style-v1.json").read_bytes()
+        original = (ROOT / "skills/nf-executive-summary/assets/standard-style.json").read_bytes()
+        self.assertEqual(legacy.replace(b"\r\n", b"\n"), original.replace(b"\r\n", b"\n"))
 
     @unittest.skipUnless(shutil.which("git"), "Git not available")
     def test_private_ignored_public_not_ignored(self):
