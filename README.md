@@ -622,7 +622,7 @@ A personal ChatGPT version also exists; local changes do not automatically updat
 
 ### `document-generation`
 
-Standalone and shared formatting workflow for approved content. Generates PDF, DOCX or both, with explicit template selection, optional private profile defaults, and output verification. Built-in styles are `standard` and generic `corporate`; incident reports default to corporate, other profiles to standard, unless configured or explicitly overridden. A supplied or discovered visual reference also takes precedence over profile defaults; use an explicit named template to select it regardless of references. Authorized private packs are distributed separately.
+Standalone and shared formatting workflow for approved content. Generates PDF, DOCX or both, with explicit template selection, optional private profile defaults, and output verification. Authorized editorial private packs can provide portrait and landscape layouts with embedded fonts, analytical diagrams, charts and creative/reporting components; Word uses editable data tables for diagrams and charts. Built-in styles are `standard` and generic `corporate`; incident reports default to corporate, other profiles to standard, unless configured or explicitly overridden. A supplied or discovered visual reference also takes precedence over profile defaults; use an explicit named template to select it regardless of references. Authorized private packs are distributed separately.
 
 ```text
 Use document-generation to prepare a PDF using the corporate template and this approved report.

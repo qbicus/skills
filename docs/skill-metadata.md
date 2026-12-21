@@ -31,6 +31,13 @@ framework 0.6.0, the two workflows integrated with shared document generation
 the remaining 19 and new `document-generation` skill are at `1.0.0`. This is a
 versioning baseline, not a claim that earlier versions did not exist.
 
+Framework 0.7.0 advances only `document-generation` to 1.1.0. The remaining
+canonical skills retain their 0.6.0 versions. Independently maintained private
+client editions can have their own versions when their packaged resources and
+behavior differ; record the canonical renderer version and edition version in
+their metadata. Private edition assets and distribution records are not part of
+the public repository.
+
 ## Version changes
 
 Skill versions are independent of framework versions in `version.json` and

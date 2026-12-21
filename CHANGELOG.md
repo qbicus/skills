@@ -8,6 +8,28 @@ Historical entries were reconstructed from the supplied first-parent Git commit 
 
 No changes recorded yet.
 
+## [0.7.0] - 2026-12-21
+
+Release preparation; Windows and installed-client acceptance pending. Not yet published.
+
+### Added
+
+- `document-generation` v1.1.0 introduces optional, manifest-validated private editorial styles with A4 portrait flow and landscape layouts, approved bundled TrueType fonts and artwork, strict font identity and glyph coverage checks, and searchable subset CID TrueType PDF output.
+- Added optional structured creative, analytical and cross-team reporting blocks: statement and closing pages, cards, status and comparison tables, summary rows, sliders, dial, Venn, positioning map, process flow, timeline, categorical charts, captioned tables, approved cover artwork, moodboard, quote, keyword and people-document modes.
+- Added editable DOCX equivalents for editorial components, with native text, images and tables. Charts and diagrams use editable data tables, not fixed vector pages. Confidential people-document markings and image-crop privacy are preserved; classifications are not access control.
+- Added private template aliases, protected font and licence assets, fontTools dependency checks, and documentation for separate private-pack upgrade and rollback.
+
+### Compatibility
+
+- Built-in standard/corporate styles, existing non-editorial private styles, reference-PDF discovery/cache precedence, format opt-in, staged verification and one-page limits remain supported. Existing public and legacy renderer behavior is unchanged.
+- PDF remains the default workflow format; DOCX is opt-in. Word output references approved fonts without embedding them, and editable pagination and appearance can vary. Editorial components require explicit source values and approved artwork; overflowing dedicated blocks fail visibly instead of truncating content.
+- Private branding and assets remain outside public Git and source archives. Private client distributions are separate from the canonical public framework; no company-specific template or private settings are included.
+- 22 canonical skills; only document-generation changes to 1.1.0. `nf-executive-summary` and `investigate-website-incident` remain 1.1.0; the other 19 remain 1.0.0. AiIndex remains `aiindex-2026.09.22`.
+
+### Validation
+
+- 122 automated tests passed on an isolated Linux candidate; previous/public and legacy PDF raster/text and DOCX content checked against the prior release. Multi-page pagination, one-page limit, scoped synthetic incident reporting and private pack integrity exercised. Native Windows, installed-client and Microsoft Word acceptance remain pending at preparation. Final verified repository commit and publication will be recorded separately.
+
 ## [0.6.0] - 2026-12-15
 
 ### Added

@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 from document_generation import require, load_template, resolve_template, strict_json
 
-DEPENDENCIES=("reportlab","docx","pypdf","pdfplumber","jsonschema","PIL")
+DEPENDENCIES=("reportlab","docx","pypdf","pdfplumber","jsonschema","PIL","fontTools")
 
 
 def doctor():
@@ -67,23 +67,45 @@ def verify(path,doc,style):
         from render_pdf import labels
         pages=len(pdf.pages)
         parts=[]
-        cover=doc.get("cover",style["cover"]["enabled"])
-        for index,page in enumerate(pdf.pages,1):
-            lines=(page.extract_text() or "").splitlines()
-            if not (cover and index==1):
-                # Page furniture is emitted before body by ReportLab and page number after body.
-                # Remove only exact expected edge lines so a paragraph spanning pages stays contiguous.
-                prefix=[]
-                if style["header"]["enabled"]:
-                    prefix += [labels(style["header"][k],doc,style) for k in ("left","right")]
-                if style["footer"]["enabled"]:prefix.append(labels(style["footer"]["left"],doc,style))
-                for label in (x for x in prefix if x):
-                    if lines and lines[0].strip()==label:lines.pop(0)
-                if style["footer"]["enabled"] and style["footer"]["pageNumbers"]:
-                    number=style["footer"]["pageNumberFormat"].format(page=index,pages=pages)
-                    if lines and lines[-1].strip()==number:lines.pop()
-            parts.append("\n".join(lines))
-        content="\n".join(parts)
+        if "editorial" in style:
+            from pypdf.generic import NameObject
+            from copy import copy
+            for page in pdf.pages:
+                for ref in page["/Resources"]["/Font"].values():
+                    font=ref.get_object()
+                    require(font["/Subtype"]=="/Type0" and "/ToUnicode" in font,
+                            "Editorial PDF contains a non-CID or unmapped font")
+                    descendant=font["/DescendantFonts"][0].get_object()
+                    require(descendant["/Subtype"]=="/CIDFontType2" and "/FontFile2" in descendant["/FontDescriptor"],
+                            "Editorial PDF missing embedded TrueType data")
+                # The renderer emits explicit furniture/body streams. Extract only
+                # body, so page headers cannot interrupt a wrapped source item.
+                streams=page["/Contents"]
+                require(len(streams)==2,"Invalid editorial PDF content structure")
+                body=copy(page)
+                body[NameObject("/Contents")]=streams[1]
+                parts.append(body.extract_text() or "")
+            content="\n".join(parts)
+        else:
+            content=None
+        if content is None:
+            cover=doc.get("cover",style["cover"]["enabled"])
+            for index,page in enumerate(pdf.pages,1):
+                lines=(page.extract_text() or "").splitlines()
+                if not (cover and index==1):
+                    # Page furniture is emitted before body by ReportLab and page number after body.
+                    # Remove only exact expected edge lines so a paragraph spanning pages stays contiguous.
+                    prefix=[]
+                    if style["header"]["enabled"]:
+                        prefix += [labels(style["header"][k],doc,style) for k in ("left","right")]
+                    if style["footer"]["enabled"]:prefix.append(labels(style["footer"]["left"],doc,style))
+                    for label in (x for x in prefix if x):
+                        if lines and lines[0].strip()==label:lines.pop(0)
+                    if style["footer"]["enabled"] and style["footer"]["pageNumbers"]:
+                        number=style["footer"]["pageNumberFormat"].format(page=index,pages=pages)
+                        if lines and lines[-1].strip()==number:lines.pop()
+                parts.append("\n".join(lines))
+            content="\n".join(parts)
     else:
         from docx import Document
         with zipfile.ZipFile(path) as pack:require(pack.testzip() is None,"DOCX invalid ZIP integrity")
@@ -106,7 +128,7 @@ def verify(path,doc,style):
 
 def render(args,root):
     preflight()
-    from input_model import load_document, image_path
+    from input_model import load_document, image_path, EDITORIAL_BLOCKS
     from fonts import resolve_fonts
     from render_pdf import render_pdf
     from render_docx import render_docx
@@ -117,18 +139,35 @@ def render(args,root):
     if args.profile=="executive-summary":
         doc.setdefault("cover",False)
     style,style_root,origin,warnings,branding=resolve_style(args,root)
+    editorial="editorial" in style
+    require(editorial or not (doc.get("peopleDocument") or doc.get("coverArtwork") or any(b["type"] in EDITORIAL_BLOCKS for b in doc["blocks"])), "Dedicated editorial pages require an editorial template")
     # All documents in a case can compare the same normalized style and approved artwork.
     # This fingerprint excludes factual content and identifies changes even with the same template version.
     def branding_fingerprint():
         fp=hashlib.sha256(json.dumps(style,sort_keys=True,separators=(",",":")).encode("utf-8"))
-        if style["logo"]["enabled"]:
+        if editorial:
+            from document_generation import validate_private
+            require(validate_private(style_root,style["id"])==style,"Editorial template changed during rendering")
+            fp.update((style_root/"manifest.json").read_bytes())
+        elif style["logo"]["enabled"]:
             fp.update(image_path(style_root,style["logo"]["asset"]).read_bytes())
         return fp.hexdigest()
     style_fingerprint=branding_fingerprint()
-    fonts,substitutions=resolve_fonts(style)
-    warnings.extend(substitutions)
+    if editorial:
+        from render_editorial_pdf import render_editorial_pdf
+        fonts={role:(data["postScriptName"],) for role,data in style["editorial"]["fonts"].items()}
+    else:
+        fonts,substitutions=resolve_fonts(style)
+        warnings.extend(substitutions)
+    if editorial and args.format in ("docx","both"):
+        from render_editorial_docx import font_families
+        word_families=font_families(style["editorial"],style_root)
+        warnings.append("Editorial DOCX is editable and reflowable: charts, diagrams, milestones and sliders use native data tables, covers and cards use simplified styling; PDF gradients, fixed geometry and page count are not guaranteed.")
+        warnings.append("DOCX references approved font families without embedding them. Install the authorized font faces on the reader's device; Word may substitute unavailable fonts.")
+    if doc.get("peopleDocument"):warnings.append("Confidential people document: content minimization and authorized restricted destination require operator review; this label is not encryption.")
+    if any(b["type"]=="quotePage" for b in doc["blocks"]):warnings.append("Quotes use explicitly selected Cormorant Regular Italic; Light Italic is unavailable.")
     if args.input.suffix.lower()==".md":warnings.append("Supported Markdown blocks are parsed; inline markup remains literal.")
-    if args.format in ("docx","both") and doc.get("cover",style["cover"]["enabled"]):warnings.append("DOCX cover uses an editable shaded panel, not full-page PDF bleed.")
+    if not editorial and args.format in ("docx","both") and doc.get("cover",style["cover"]["enabled"]):warnings.append("DOCX cover uses an editable shaded panel, not full-page PDF bleed.")
     if args.format in ("docx","both") and any(b["type"]=="chart" for b in doc["blocks"]):warnings.append("DOCX chart is an editable data table; PDF includes visual bars.")
     name=args.basename or source.stem
     require(bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,100}",name)) and not name.endswith("."),"Invalid output basename")
@@ -144,7 +183,13 @@ def render(args,root):
     with tempfile.TemporaryDirectory(prefix=".render-",dir=output) as temp:
         for f in formats:
             path=Path(temp)/(name+"."+f)
-            (render_pdf if f=="pdf" else render_docx)(doc,style,source.parent,style_root,path,fonts)
+            if editorial:
+                if f=="pdf":render_editorial_pdf(doc,style,source.parent,style_root,path)
+                else:
+                    from render_editorial_docx import render_editorial_docx
+                    render_editorial_docx(doc,style,source.parent,style_root,path)
+            else:
+                (render_pdf if f=="pdf" else render_docx)(doc,style,source.parent,style_root,path,fonts)
             validation=verify(path,doc,style)
             if f=="pdf" and max_pages is not None:
                 require(validation["pages"]<=max_pages,
@@ -163,4 +208,4 @@ def render(args,root):
             for path in published:path.unlink(missing_ok=True)
             raise
     return {"template":style["id"],"templateVersion":style["templateVersion"],"source":origin,
-            "branding":{**branding,"styleSha256":style_fingerprint},"outputs":results,"fonts":{k:v[0] for k,v in fonts.items()},"warnings":warnings}
+            "branding":{**branding,"styleSha256":style_fingerprint},"outputs":results,"fonts":{k:v[0] for k,v in fonts.items()},"warnings":warnings,**({"docxFontFamilies":word_families} if editorial and args.format in ("docx","both") else {})}

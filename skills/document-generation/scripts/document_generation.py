@@ -1,4 +1,4 @@
-"""Portable document-generation CLI; template management is dependency-free."""
+"""Portable document-generation CLI; legacy template management is dependency-free."""
 from __future__ import annotations
 
 import argparse
@@ -30,7 +30,7 @@ def require(condition, message):
         raise TemplateError(message)
 
 
-def strict_json(path):
+def strict_json(path, parse_float=float):
     def pairs(items):
         result = {}
         for key, value in items:
@@ -39,7 +39,7 @@ def strict_json(path):
         return result
 
     require(path.is_file() and path.stat().st_size <= MAX_FILE, f"Missing or oversized JSON: {path.name}")
-    result = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs,
+    result = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs, parse_float=parse_float,
                         parse_constant=lambda value: (_ for _ in ()).throw(TemplateError("Non-finite JSON value")))
     require(isinstance(result, dict), f"Expected JSON object: {path.name}")
     return result
@@ -71,8 +71,12 @@ def safe_path(root, name):
 
 def allowed_file(name):
     parts = portable_parts(name)
+    suffix = PurePosixPath(name).suffix.lower()
+    # Font binaries and their licence notices are private data assets, never
+    # executable package resources. Restrict them to the dedicated font folder.
     return name in {"manifest.json", "style.json", "README.md"} or (
-        len(parts) >= 2 and parts[0] == "assets" and PurePosixPath(name).suffix.lower() in {".png", ".jpg", ".jpeg"})
+        len(parts) >= 2 and parts[0] == "assets" and suffix in {".png", ".jpg", ".jpeg"}) or (
+        len(parts) == 3 and parts[:2] == ["assets", "fonts"] and suffix in {".ttf", ".txt"})
 
 
 def style_identity(style, template_id):
@@ -122,6 +126,14 @@ def validate_private(directory, template_id):
         asset = style["logo"].get("asset")
         require(isinstance(asset, str) and asset in files and asset.startswith("assets/"),
                 "Logo is missing from manifest")
+    if "editorial" in style:
+        # Legacy packages remain dependency-free. New editorial packages must
+        # validate the actual font/image data as well as manifest checksums.
+        from editorial_style import validate_editorial
+        try:
+            validate_editorial(style, directory, files)
+        except ImportError as error:
+            raise TemplateError("Editorial validation requires rendering dependencies; see doctor/requirements.txt") from error
     return style
 
 
@@ -136,27 +148,46 @@ def validate_name(name):
 def load_template(root, name):
     template_id, private = validate_name(name)
     directory = safe_path(root, name)
+    alias = None
+    if private and not directory.exists():
+        # A physical template always wins. Only an absent private slug may be
+        # resolved through operator-owned aliases, and aliases cannot chain.
+        target = read_settings(root)["aliases"].get(name)
+        if target is not None:
+            alias = name
+            name = target
+            template_id, _ = validate_name(name)
+            directory = safe_path(root, name)
     if private:
         style = validate_private(directory, template_id)
     else:
         style = strict_json(safe_path(directory, "style.json"))
         style_identity(style, template_id)
         require(not style["logo"]["enabled"], "Built-in public style must not include a logo")
+        require("editorial" not in style, "Editorial bundled assets require a private manifest")
     return {"id": name, "version": style["templateVersion"], "stylePath": str(directory / "style.json"),
-            "private": private, "style": style}
+            "private": private, "style": style, **({"alias": alias} if alias else {})}
+
+
+def read_settings(root):
+    path = safe_path(root, "private/settings.json")
+    if not path.exists():
+        return {"schemaVersion": 1, "defaults": {}, "aliases": {}}
+    obj = strict_json(path)
+    require(obj.get("schemaVersion") == 1 and isinstance(obj.get("defaults"), dict), "Invalid private settings")
+    for profile, name in obj["defaults"].items():
+        require(profile in PROFILES, "Unknown default profile")
+        validate_name(name)
+    aliases = obj.get("aliases", {})
+    require(isinstance(aliases, dict), "Invalid private aliases")
+    for alias, target in aliases.items():
+        require(validate_name(alias)[1] and validate_name(target)[1], "Aliases must be private identifiers")
+        require(alias != target and target not in aliases, "Private aliases cannot chain or point to themselves")
+    return {**obj, "aliases": aliases}
 
 
 def read_defaults(root):
-    path = safe_path(root, "private/settings.json")
-    if not path.exists():
-        return {}
-    obj = strict_json(path)
-    require(obj.get("schemaVersion") == 1 and isinstance(obj.get("defaults"), dict), "Invalid private settings")
-    defaults = obj["defaults"]
-    for profile, name in defaults.items():
-        require(profile in PROFILES, "Unknown default profile")
-        validate_name(name)
-    return defaults
+    return read_settings(root)["defaults"]
 
 
 def resolve_template(root, profile, explicit=None):
@@ -177,8 +208,14 @@ def list_templates(root):
     if private.exists():
         require(private.is_dir(), "Private template directory is not a directory")
         names.extend("private/" + p.name for p in sorted(private.iterdir()) if p.is_dir() and SLUG.fullmatch(p.name))
-    # Invalid packages are visible as errors rather than silently omitted.
+    # Invalid packages and settings are visible rather than silently omitted.
     results = []
+    try:
+        # Physical templates are listed exactly once, even if an operator
+        # accidentally gives an alias the same slug.
+        names.extend(alias for alias in sorted(read_settings(root)["aliases"]) if alias not in names)
+    except (TemplateError, OSError, ValueError) as error:
+        results.append({"id": "private/settings.json", "error": str(error)})
     for name in names:
         try:
             item = load_template(root, name)
@@ -235,14 +272,16 @@ def install_template(root, archive):
 
 def set_default(root, profile, template):
     require(profile in PROFILES, "Unknown profile")
-    load_template(root, template)
-    defaults = read_defaults(root)
-    defaults[profile] = template
+    selected = load_template(root, template)
+    settings = read_settings(root)
+    # Pin a canonical identifier so future edits to aliases do not change
+    # existing profile choices unexpectedly.
+    settings["defaults"][profile] = selected["id"]
     path = safe_path(root, "private/settings.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
         temp = Path(handle.name)
-        json.dump({"schemaVersion": 1, "defaults": defaults}, handle, indent=2)
+        json.dump(settings, handle, indent=2)
         handle.write("\n")
     try:
         temp.replace(path)

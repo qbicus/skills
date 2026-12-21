@@ -13,7 +13,7 @@ python skills/document-generation/scripts/document_generation.py set-default --p
 
 Use a template identifier returned by `list-templates`. The example identifier is a placeholder. Public templates are `standard` and `corporate`. Private templates and local defaults live in `templates/document-generation/private/`, ignored by Git. Installation never overwrites an existing template; back it up and explicitly remove it before installing another version. Private packages are supplied separately by their owner and are not covered by the public code license.
 
-For a self-contained client package, provide the public template directory with `--templates-root` (before the subcommand). Template management requires only Python. For rendering, run `doctor` and install the requirements into a dedicated Python environment if missing, e.g.:
+For a self-contained client package, provide the public template directory with `--templates-root` (before the subcommand). Legacy/public template management requires only Python; new editorial packs also require the renderer dependencies for validation. For rendering, run `doctor` and install the requirements into a dedicated Python environment if missing, e.g.:
 
 ```sh
 python -m venv local/document-generation/venv
@@ -55,4 +55,6 @@ For a new private installation, first install the owner-supplied pack, then set 
 
 Public source releases must come from reviewed tracked Git revisions, not a ZIP of an installed checkout. Separate public skill bundles may contain the canonical skill and the two public template directories only; never include private assets, defaults, source references, caches, environment contents or incident evidence. Web installation/distribution is a separate workflow.
 
-For preferred typography, install approved static TrueType regular/bold faces through the operating system. Linux uses Fontconfig; Windows can resolve registered system/user static fonts and standard Microsoft fallbacks. Variable/unsupported faces may be substituted, and substitutions are reported. Do not copy fonts out of reference PDFs. Native Windows rendering must be validated on the target machine.
+New private editorial PDF styles embed their authorized bundled static TrueType faces without OS installation; install the approved faces separately on devices viewing editable DOCX (not embedded). Never install fonts automatically. Charts/diagrams in DOCX use editable data tables; full visual fidelity and identical pagination are not guaranteed. See [editorial styles](references/editorial-styles.md) for available layouts and [template contract](references/templates.md) for aliases and upgrades.
+
+For preferred legacy/public typography, install approved static TrueType regular/bold faces through the operating system. Linux uses Fontconfig; Windows can resolve registered system/user static fonts and standard Microsoft fallbacks. Variable/unsupported faces may be substituted, and substitutions are reported. Do not copy fonts out of reference PDFs. Native Windows rendering must be validated on the target machine.

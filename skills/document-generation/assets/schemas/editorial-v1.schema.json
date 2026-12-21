@@ -1,0 +1,950 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "layout": {
+      "enum": [
+        "flow",
+        "deck"
+      ]
+    },
+    "canvas": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 600,
+          "maximum": 3000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 600,
+          "maximum": 3000
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "palette": {
+      "type": "object",
+      "properties": {
+        "paper": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "panel": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "statement": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "statementInk": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "interface": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "card": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "rule": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "partial": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "partialInk": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      },
+      "required": [
+        "paper",
+        "panel",
+        "ink",
+        "statement",
+        "statementInk",
+        "accent",
+        "interface",
+        "card",
+        "rule",
+        "partial",
+        "partialInk",
+        "muted"
+      ],
+      "additionalProperties": false
+    },
+    "gradient": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          }
+        },
+        "required": [
+          "at",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "properties": {
+        "bodyLight": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^assets/fonts/[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.ttf$"
+            },
+            "postScriptName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "italic": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path",
+            "postScriptName",
+            "weight",
+            "italic"
+          ],
+          "additionalProperties": false
+        },
+        "bodyRegular": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^assets/fonts/[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.ttf$"
+            },
+            "postScriptName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "italic": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path",
+            "postScriptName",
+            "weight",
+            "italic"
+          ],
+          "additionalProperties": false
+        },
+        "bodyMedium": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^assets/fonts/[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.ttf$"
+            },
+            "postScriptName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "italic": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path",
+            "postScriptName",
+            "weight",
+            "italic"
+          ],
+          "additionalProperties": false
+        },
+        "bodyItalic": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^assets/fonts/[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.ttf$"
+            },
+            "postScriptName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "italic": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path",
+            "postScriptName",
+            "weight",
+            "italic"
+          ],
+          "additionalProperties": false
+        },
+        "display": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^assets/fonts/[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.ttf$"
+            },
+            "postScriptName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "italic": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path",
+            "postScriptName",
+            "weight",
+            "italic"
+          ],
+          "additionalProperties": false
+        },
+        "displayItalic": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^assets/fonts/[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.ttf$"
+            },
+            "postScriptName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "italic": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path",
+            "postScriptName",
+            "weight",
+            "italic"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "bodyLight",
+        "bodyRegular",
+        "bodyMedium",
+        "bodyItalic",
+        "display",
+        "displayItalic"
+      ],
+      "additionalProperties": false
+    },
+    "artwork": {
+      "type": "object",
+      "properties": {
+        "outline": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^assets/[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.png$"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "path",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "creative": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^assets/[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.png$"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "path",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "wordmark": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^assets/[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.png$"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "path",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "outline",
+        "creative",
+        "wordmark"
+      ],
+      "additionalProperties": false
+    },
+    "panel": {
+      "type": "object",
+      "properties": {
+        "inset": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "inset",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "properties": {
+        "inset": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "social": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "copyright": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "confidentialLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "pageNumbers": {
+          "type": "boolean"
+        },
+        "headerSize": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 60
+        },
+        "footerSize": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 60
+        },
+        "outlineSize": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            },
+            "height": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "inset",
+        "brandName",
+        "social",
+        "copyright",
+        "confidentialLabel",
+        "pageNumbers",
+        "headerSize",
+        "footerSize",
+        "outlineSize"
+      ],
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3000
+            },
+            "width": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            },
+            "height": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "kickerY": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3000
+        },
+        "titleY": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3000
+        },
+        "kickerSize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "titleSize": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 150
+        },
+        "bodySize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "bodyLineHeight": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 150
+        },
+        "headingSize": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 120
+        },
+        "tableSize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "tableHeaderSize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "captionSize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "cardRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cardPadding": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "field",
+        "kickerY",
+        "titleY",
+        "kickerSize",
+        "titleSize",
+        "bodySize",
+        "bodyLineHeight",
+        "headingSize",
+        "tableSize",
+        "tableHeaderSize",
+        "captionSize",
+        "cardRadius",
+        "gap",
+        "cardPadding"
+      ],
+      "additionalProperties": false
+    },
+    "cover": {
+      "type": "object",
+      "properties": {
+        "outlineSize": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            },
+            "height": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "creativeSize": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            },
+            "height": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "wordmarkSize": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            },
+            "height": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "outlineTopFraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "eyebrowBaselineFraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "titleBaselineFraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "subtitleBaselineFraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "creativeBottomOffset": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "wordmarkBottomOffset": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "eyebrowSize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "titleSize": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 180
+        },
+        "titleLineHeight": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 220
+        },
+        "subtitleSize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "titleTracking": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15
+        }
+      },
+      "required": [
+        "outlineSize",
+        "creativeSize",
+        "wordmarkSize",
+        "outlineTopFraction",
+        "eyebrowBaselineFraction",
+        "titleBaselineFraction",
+        "subtitleBaselineFraction",
+        "creativeBottomOffset",
+        "wordmarkBottomOffset",
+        "eyebrowSize",
+        "titleSize",
+        "titleLineHeight",
+        "subtitleSize",
+        "titleTracking"
+      ],
+      "additionalProperties": false
+    },
+    "statement": {
+      "type": "object",
+      "properties": {
+        "titleSize": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 180
+        },
+        "titleTracking": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "titleLineHeight": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 220
+        },
+        "standfirstSize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "standfirstLineHeight": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 150
+        },
+        "ruleWidth": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 1000
+        },
+        "ruleGap": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "opticalCenterYOffset": {
+          "type": "number",
+          "minimum": -150,
+          "maximum": 150
+        }
+      },
+      "required": [
+        "titleSize",
+        "titleTracking",
+        "titleLineHeight",
+        "standfirstSize",
+        "standfirstLineHeight",
+        "ruleWidth",
+        "ruleGap",
+        "opticalCenterYOffset"
+      ],
+      "additionalProperties": false
+    },
+    "closing": {
+      "type": "object",
+      "properties": {
+        "outlineSize": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            },
+            "height": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3000
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "outlineTop": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "titleSize": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 180
+        },
+        "titleTracking": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "titleLineHeight": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 220
+        },
+        "labelSize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        },
+        "bodySize": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "outlineSize",
+        "outlineTop",
+        "titleSize",
+        "titleTracking",
+        "titleLineHeight",
+        "labelSize",
+        "bodySize"
+      ],
+      "additionalProperties": false
+    },
+    "diagramPalette": {
+      "type": "object",
+      "properties": {
+        "dial": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "track": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "tick": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "lens": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      },
+      "required": [
+        "dial",
+        "track",
+        "tick",
+        "lens"
+      ],
+      "additionalProperties": false
+    },
+    "creativePalette": {
+      "type": "object",
+      "properties": {
+        "link": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "darkLabel": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "darkCard": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      },
+      "required": [
+        "link",
+        "darkLabel",
+        "darkCard"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "layout",
+    "canvas",
+    "palette",
+    "gradient",
+    "fonts",
+    "artwork",
+    "panel",
+    "frame",
+    "content",
+    "cover",
+    "statement",
+    "closing"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

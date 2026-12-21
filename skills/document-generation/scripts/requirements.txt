@@ -4,3 +4,4 @@ pypdf>=5,<7
 pdfplumber>=0.11,<1
 jsonschema>=4.22,<5
 Pillow>=10,<13
+fonttools>=4.55,<5
